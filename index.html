@@ -22,32 +22,32 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;paddi
 .nav-links{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .nav-links a,.nav-links button{color:#000;font-size:13px;border:1px solid transparent;text-decoration:none;padding:5px 9px;background:transparent}
 .nav-links a:hover,.nav-links button:hover,.nav-links .current{background:var(--selection);border-color:#9bbbd8}
-main{width:100%;max-width:1800px;margin:0 auto;min-height:calc(100vh - 57px);min-height:calc(100svh - 57px);display:grid;grid-template-columns:minmax(0,60fr) minmax(0,40fr);align-items:center;gap:24px;padding:24px 7.5% 24px 3%}
-.hero{min-width:0;text-align:center;container-type:inline-size}
-h1{font-family:inherit;font-weight:400;font-size:clamp(3.2rem,10vw,11rem);font-size:clamp(3.2rem,21.5cqw,11rem);letter-spacing:-.043em;line-height:1.04;margin:0;white-space:nowrap}
-.tagline{font-family:inherit;font-size:clamp(1.3rem,3.8vw,3.65rem);font-size:clamp(1.3rem,7.25cqw,3.65rem);font-weight:400;line-height:1.28;margin:22px 0 0}
-.viewer-shell{min-width:0;width:100%;max-width:620px;justify-self:center;display:grid;grid-template-columns:clamp(66px,5.25vw,96px) minmax(0,1fr);grid-template-rows:auto auto;gap:8px}
-.uploads{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:calc(var(--panel-height) * .8);align-self:start;min-width:0}
+main{width:100%;max-width:1800px;margin:0 auto;min-height:calc(100vh - 57px);min-height:calc(100svh - 57px);display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);align-items:center;gap:18px;padding:24px 1% 24px 5.8%}
+.hero{min-width:0;text-align:left;container-type:inline-size}
+h1{font-family:inherit;font-weight:700;font-size:clamp(3.2rem,10vw,11rem);font-size:clamp(3.2rem,21.5cqw,11rem);letter-spacing:-.043em;line-height:1.04;margin:0;white-space:nowrap}
+.tagline{font-family:inherit;font-size:clamp(1.3rem,3.8vw,3.65rem);font-size:clamp(1.3rem,7.25cqw,3.65rem);font-weight:400;color:#5e5e5e;line-height:1.28;margin:22px 0 0}
+.viewer-shell{min-width:0;width:100%;max-width:620px;justify-self:center;display:grid;grid-template-columns:minmax(0,1fr) clamp(60px,5.25vw,96px);grid-template-rows:auto auto;gap:8px}
+.uploads{grid-column:2;grid-row:1;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:calc(var(--panel-height) * .8);align-self:start;min-width:0}
 .drop{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;width:100%;padding:24px 3px 8px;background:#f5f5f5;border:2px solid #8e8e8;color:#000;font-weight:400}
 .drop .extension{position:absolute;top:8px;left:1px;right:1px;font-size:clamp(9px,.8vw,12px);white-space:nowrap}
 .drop .upload-label{font-size:clamp(12px,1.08vw,17px)}
 .drop:hover,.drop.drag-over,.playback button:hover{background:var(--selection);border-color:var(--blue)}
 .drop:disabled,.nav-links button:disabled,.playback button:disabled{cursor:default;opacity:.65}
-#view{height:var(--panel-height);min-width:0;position:relative;border:3px solid #000;overflow:hidden;background:#fff;touch-action:none}
+#view{grid-column:1;grid-row:1;height:var(--panel-height);min-width:0;position:relative;border:3px solid #000;overflow:hidden;background:#fff;touch-action:none}
 #view .scene-canvas{display:block;width:100%;height:100%;outline:none}
-#axis{position:absolute;top:4px;right:4px;width:86px;height:86px;pointer-events:none}
+#axis{position:absolute;top:4px;right:4px;width:110px;height:110px;pointer-events:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#fff;text-align:center;padding:20px}
 #loading[hidden],#drag-overlay[hidden]{display:none}
 #drag-overlay{position:absolute;inset:0;background:#d9ecffe8;display:grid;place-items:center;text-align:center;pointer-events:none;border:1px dashed var(--blue);padding:16px}
 #view.drag-over{outline:1px solid var(--blue);outline-offset:-1px}
-.playback{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.playback{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .playback button{min-height:clamp(44px,5vw,66px);font-size:clamp(22px,2.4vw,36px);line-height:1.12;text-align:center;background:#f5f5f5;border:2px solid #8e8e8;color:#000;padding:5px}
 .playback button[aria-pressed="true"]{background:var(--selection);border-color:#709ac8}
 #status{grid-column:1/-1;font-size:12px;text-align:center;margin:2px 0 0;line-height:1.5;overflow-wrap:anywhere}
 #status:empty{display:none}
 .file{display:none}
-@media(max-width:900px){:root{--panel-height:clamp(350px,60svh,650px)}nav{padding:7px 10px;gap:6px}.brand{font-size:16px}.brand img{width:32px;height:32px}.nav-links a,.nav-links button{padding:5px;font-size:12px}main{display:flex;flex-direction:column;align-items:center;min-height:0;padding:32px 5% 24px;gap:28px}.hero{width:100%;max-width:670px}h1{font-size:clamp(3.2rem,21.5cqw,9rem)}.tagline{font-size:clamp(1.3rem,7.25cqw,3rem);margin-top:12px}.viewer-shell{max-width:540px;grid-template-columns:clamp(66px,12vw,86px) minmax(0,1fr)}.drop .extension{font-size:10px}.drop .upload-label{font-size:14px}.playback button{font-size:clamp(22px,5vw,32px)}}
-@media(max-width:390px){.brand{gap:6px;letter-spacing:0}.nav-links{gap:0}.nav-links a,.nav-links button{font-size:11px}main{padding-left:3%;padding-right:3%;gap:20px}.viewer-shell{gap:6px;grid-template-columns:60px minmax(0,1fr)}.drop .extension{font-size:9px}.drop .upload-label{font-size:12px}#axis{width:70px;height:70px;right:2px;top:2px}}
+@media(max-width:900px){:root{--panel-height:clamp(350px,60svh,650px)}nav{padding:7px 10px;gap:6px}.brand{font-size:16px}.brand img{width:32px;height:32px}.nav-links a,.nav-links button{padding:5px;font-size:12px}main{display:flex;flex-direction:column;align-items:center;min-height:0;padding:32px 5% 24px;gap:28px}.hero{width:100%;max-width:670px}h1{font-size:clamp(3.2rem,21.5cqw,9rem)}.tagline{font-size:clamp(1.3rem,7.25cqw,3rem);margin-top:12px}.viewer-shell{max-width:540px;grid-template-columns:minmax(0,1fr) clamp(66px,12vw,86px)}#axis{width:100px;height:100px}.drop .extension{font-size:10px}.drop .upload-label{font-size:14px}.playback button{font-size:clamp(22px,5vw,32px)}}
+@media(max-width:390px){.brand{gap:6px;letter-spacing:0}.nav-links{gap:0}.nav-links a,.nav-links button{font-size:11px}main{padding-left:3%;padding-right:3%;gap:20px}.viewer-shell{gap:6px;grid-template-columns:minmax(0,1fr) 60px}.drop .extension{font-size:9px}.drop .upload-label{font-size:12px}#axis{width:88px;height:88px;right:2px;top:2px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
@@ -75,7 +75,7 @@ h1{font-family:inherit;font-weight:400;font-size:clamp(3.2rem,10vw,11rem);font-s
    <input class="file" type="file" id="eye-file" accept=".paeye,application/json" aria-label="Open eye animation">
   </div>
   <div id="view" aria-label="Interactive 3D PicoAmp model. Drag to rotate and scroll to zoom.">
-   <canvas id="axis" width="172" height="172" aria-label="3D orientation: X red, Y green, Z blue"></canvas>
+   <canvas id="axis" width="220" height="220" aria-label="3D orientation: X red, Y green, Z blue"></canvas>
    <div id="loading" role="status">Loading PicoAmp…</div>
    <div id="drag-overlay" hidden>Drop a .picoanim or .paeye file</div>
   </div>
