@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PicoAmp | 3D Viewer</title>
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tomorrow:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--surface:#fff;--panel:#f3f5f7;--line:#adb7c1;--selection:#c9e2fc;--blue:#2783dc;--grid:#e8e8e8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--surface);color:#000;font-family:Tomorrow,"Segoe UI",Arial,sans-serif;font-size:14px;display:flex;flex-direction:column}
+button,input,label,a,span,div{color:#000}
+button,input{font:inherit}
+button,.button{border:1px solid #9299a1;border-radius:0;background:#f6f6f6;color:#000;padding:5px 10px;cursor:pointer;line-height:1.35;text-decoration:none}
+button:hover,.button:hover,button[aria-pressed=true],.current{background:var(--selection);border-color:#6d9fcf}
+button:active{background:#a9d2fa}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(16px,calc((100% - 1440px)/2));background:#f5f6f7;border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;letter-spacing:1px;font-size:18px;text-decoration:none}
+.brand img{width:40px;height:40px;object-fit:contain}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a,.nav-links button{color:#000;font-size:13px;border:1px solid transparent;text-decoration:none;padding:5px 9px;background:transparent}
+.nav-links a:hover,.nav-links button:hover,.nav-links .current{background:var(--selection);border-color:#9bbbd8}
+main{width:100%;flex:1;min-height:0;max-width:1800px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.toolbar .view-label{margin-right:6px;font-size:13px}
+#view{position:relative;flex:1;min-height:340px;overflow:hidden;border:1px solid var(--line);background:var(--grid);touch-action:none}
+#view canvas{display:block;width:100%;height:100%;outline:none}
+#view .viewport-note{position:absolute;bottom:8px;left:8px;padding:3px 6px;background:#f5f5f5;border:1px solid #b5b5b5;font-size:11px;pointer-events:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#ececec;font-size:14px}
+#loading[hidden]{display:none}
+#view.drag-over,#drop.drag-over{border:2px solid var(--blue);background:#d9ecff}
+#drag-overlay{position:absolute;inset:0;background:#d9ecffda;display:grid;place-items:center;pointer-events:none;color:#000;font-size:18px}
+#drag-overlay[hidden]{display:none}
+.playback{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;background:var(--panel);border:1px solid var(--line);padding:10px}
+.playback-left,.playback-right{min-width:0;display:flex;flex-direction:column;gap:8px}
+#animation-name{font-weight:500;overflow-wrap:anywhere}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.controls label{display:flex;align-items:center;gap:4px;padding:0 3px}
+input[type=checkbox],input[type=range]{accent-color:var(--blue)}
+#timeline{width:100%;margin:0;min-width:70px}
+.progress-row{display:flex;align-items:center;gap:10px}
+#time{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#drop{border:1px dashed #7b8ea3;background:#fff;min-height:100%;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#drop .drop-title{font-size:13px}
+#drop .drop-sub{font-size:11px;margin-top:3px}
+#file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#status{font-size:12px;margin:0;min-height:17px;overflow-wrap:anywhere}
+#status.error{font-weight:700}
+@media(min-height:780px){main{padding-top:16px;padding-bottom:16px}}
+@media(max-width:700px){nav{padding:7px 10px;gap:6px}.brand{font-size:16px}.brand img{width:32px;height:32px}.nav-links a,.nav-links button{padding:5px;font-size:12px}main{padding:8px;min-height:700px}.playback{grid-template-columns:1fr;padding:8px}#view{min-height:370px}.toolbar{gap:4px}.toolbar button{font-size:12px;padding:4px 7px}.view-label{display:none}.viewport-note{font-size:10px!important}}
+@media(max-width:390px){.nav-links{gap:0}.nav-links a,.nav-links button{font-size:11px}.brand{gap:6px;letter-spacing:0}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<nav>
+  <a class="brand" href="./"><img src="logo.webp" width="40" height="40" alt="PicoAmp logo"><span>PICOAMP</span></a>
+  <div class="nav-links">
+    <a class="current" href="./" aria-current="page">3D Viewer</a>
+    <button id="nav-open" type="button" disabled>Open animation</button>
+    <a href="https://github.com/Hoimen" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</nav>
+<main>
+  <div class="toolbar" aria-label="Camera views">
+    <span class="view-label">PICO AMP / 3D VIEWER</span>
+    <button data-view="Front" disabled>Front</button>
+    <button data-view="Rear" disabled>Rear</button>
+    <button data-view="Left" disabled>Left</button>
+    <button data-view="Right" disabled>Right</button>
+    <button data-view="Perspective" aria-pressed="true" disabled>Perspective</button>
+    <button id="reset-camera" disabled>Reset view</button>
+  </div>
+  <section id="view" aria-label="Interactive PicoAmp 3D model">
+    <div id="loading" role="status">Loading PicoAmp model…</div>
+    <div class="viewport-note">Drag to orbit · Scroll or pinch to zoom · Drop a .picoanim file</div>
+    <div id="drag-overlay" hidden>Drop .picoanim to play</div>
+  </section>
+  <section class="playback" aria-label="Animation playback">
+    <div class="playback-left">
+      <div id="animation-name">Default dance</div>
+      <div class="controls">
+        <button id="play" disabled>Pause</button>
+        <button id="restart" disabled>Restart</button>
+        <button id="dance" disabled aria-pressed="true">Default dance</button>
+        <label><input id="loop" type="checkbox" checked disabled> Loop</label>
+      </div>
+      <div class="progress-row">
+        <input id="timeline" type="range" min="0" max="1" step="0.01" value="0" aria-label="Animation position" disabled>
+        <span id="time">0.00 / 0.00 s</span>
+      </div>
+    </div>
+    <div class="playback-right">
+      <div id="drop">
+        <div><div class="drop-title">Drop a .picoanim file here</div><div class="drop-sub">Files play locally in your browser.</div></div>
+        <button id="choose" type="button" disabled>Open .picoanim</button>
+        <input type="file" id="file" accept=".picoanim,application/json" aria-label="Choose animation file">
+      </div>
+    </div>
+  </section>
+  <p id="status" role="status" aria-live="polite">Initializing viewer…</p>
+</main>
+<script type="module">
+/* PicoAmp web viewer: no hardware access or file uploads. */
+const $ = id => document.getElementById(id);
+const ui = {view:$('view'),loading:$('loading'),status:$('status'),play:$('play'),restart:$('restart'),dance:$('dance'),loop:$('loop'),timeline:$('timeline'),time:$('time'),name:$('animation-name'),file:$('file'),choose:$('choose'),navOpen:$('nav-open'),drop:$('drop'),overlay:$('drag-overlay')};
+const setStatus = (message, error=false) => { ui.status.textContent=message; ui.status.classList.toggle('error',error); };
+// Original V4.8 default joint configuration (Blender Z-up rotation axes).
+const joints = [
+ {name:'Head',channel:0,parent:1,axis:[0,1,0]},
+ {name:'Neck',channel:1,parent:2,axis:[0,0,1]},
+ {name:'Body',channel:2,parent:3,axis:[0,0,1]},
+ {name:'Hips',channel:3,parent:-1,axis:[0,0,0]},
+ {name:'Sholder LEFT',channel:4,parent:2,axis:[0,1,0]},
+ {name:'Sholder RIGHT',channel:5,parent:2,axis:[0,1,0]},
+ {name:'Arm seg 1 LEFT',channel:6,parent:4,axis:[1,0,0]},
+ {name:'Arm seg 1 RIGHT',channel:7,parent:5,axis:[1,0,0]},
+ {name:'Arm seg 2 LEFT',channel:8,parent:6,axis:[0,1,.5]},
+ {name:'Arm seg 2 RIGHT',channel:9,parent:7,axis:[0,-1,.5]},
+ {name:'Leg seg 1 LEFT',channel:10,parent:3,axis:[0,1,0]},
+ {name:'Leg seg 1 RIGHT',channel:11,parent:3,axis:[0,1,0]},
+ {name:'Leg seg 2 LEFT',channel:12,parent:10,axis:[0,1,0]},
+ {name:'Leg seg 2 RIGHT',channel:13,parent:11,axis:[0,1,0]}
+];
+const activeJoints = joints.filter((_,i)=>i!==3);
+const neutral = () => joints.map(()=>90);
+const makePose = updates => {const a=neutral();for(const [i,n] of Object.entries(updates))a[Number(i)]=n;return a;};
+const frames = [
+ {name:'Ready',duration:.35,angles:makePose({})},
+ {name:'Left groove',duration:.55,angles:makePose({0:104,1:75,2:104,4:54,5:114,6:61,7:112,8:108,9:74,10:89,11:97,12:91,13:85})},
+ {name:'Left swing',duration:.38,angles:makePose({0:112,1:84,2:99,4:42,5:102,6:55,7:100,8:122,9:86,10:88,11:95,12:93,13:87})},
+ {name:'Center',duration:.35,angles:makePose({0:90,1:90,2:90,4:70,5:110,6:74,7:106,8:95,9:95})},
+ {name:'Right groove',duration:.55,angles:makePose({0:76,1:105,2:76,4:66,5:126,6:68,7:119,8:74,9:108,10:83,11:91,12:95,13:89})},
+ {name:'Right swing',duration:.38,angles:makePose({0:68,1:96,2:81,4:78,5:138,6:80,7:125,8:86,9:122,10:85,11:92,12:93,13:87})},
+ {name:'Both arms',duration:.5,angles:makePose({0:92,1:90,2:90,4:45,5:135,6:68,7:112,8:120,9:120,10:92,11:88,12:88,13:92})},
+ {name:'Ready',duration:.45,angles:makePose({})}
+];
+const defaultAnimation = {name:'Default dance',loop:true,frames,builtIn:true};
+const sumDuration = clip => clip.frames.reduce((t,f)=>t+f.duration,0);
+// V4.8 export: {format,version,name,loop,joints:[{name,channel}],frames:[{duration,angles}]}.
+// Map by model-part name so files with remapped channel ordering still play the correct part.
+function parsePicoAnim(data) {
+ if(!data || data.format!=='picoanim' || data.version!==2 || typeof data.name!=='string' || !Array.isArray(data.joints) || data.joints.length!==13 || !Array.isArray(data.frames) || data.frames.length<1 || data.frames.length>1000) throw new Error('Unsupported file. Expected a V4.8 .picoanim version 2 export.');
+ const names=new Set(), channels=new Set();
+ for(const j of data.joints) {
+  if(!j || typeof j.name!=='string' || !Number.isInteger(j.channel) || j.channel<0 || j.channel>15 || names.has(j.name) || channels.has(j.channel)) throw new Error('Invalid or duplicate joint assignments.');
+  names.add(j.name);channels.add(j.channel);
+ }
+ const order=activeJoints.map(j=>data.joints.findIndex(k=>k.name===j.name));
+ if(order.includes(-1))throw new Error('The animation does not contain all 13 PicoAmp joints.');
+ const parsed=data.frames.map((f,i)=>{
+  if(!f || !Number.isFinite(f.duration) || f.duration<.1 || f.duration>60 || !Array.isArray(f.angles) || f.angles.length!==13 || f.angles.some(v=>!Number.isFinite(v)||v<0||v>180))throw new Error('Invalid angles or duration in frame '+(i+1)+'.');
+  let a=neutral();activeJoints.forEach((j,k)=>a[j.channel]=f.angles[order[k]]);
+  return {name:typeof f.name==='string'?f.name:'Pose '+(i+1),duration:f.duration,angles:a};
+ });
+ return {name:data.name.trim().slice(0,160)||'Imported animation',loop:data.loop===true,frames:parsed,builtIn:false};
+}
+// Studio interpolates from the previous pose to each frame's target with smoothstep.
+function sample(clip, seconds, wrapped=false){
+ let remaining=Math.max(0,Math.min(sumDuration(clip),seconds));
+ const fs=clip.frames;
+ for(let i=0;i<fs.length;i++){
+  const target=fs[i];
+  if(remaining<=target.duration || i===fs.length-1){
+   const prev=i>0?fs[i-1].angles:(wrapped?fs.at(-1).angles:fs[0].angles);
+   const u=Math.min(1,remaining/target.duration), k=u*u*(3-2*u);
+   return target.angles.map((a,j)=>prev[j]+(a-prev[j])*k);
+  }
+  remaining-=target.duration;
+ }
+ return fs.at(-1).angles.slice();
+}
+let clip=defaultAnimation,elapsed=0,wrapped=false,playing=false,ready=false,lastFrameTime=null;
+let pose=()=>{},render=()=>{},setView=()=>{};
+function updatePlayback(){
+ const total=sumDuration(clip);
+ ui.timeline.max=String(total);ui.timeline.value=String(elapsed);
+ ui.time.textContent=elapsed.toFixed(2)+' / '+total.toFixed(2)+' s';
+ ui.play.textContent=playing?'Pause':'Play';
+ ui.dance.setAttribute('aria-pressed',String(clip.builtIn));
+}
+function chooseClip(c,autoplay=true){
+ clip=c;elapsed=0;wrapped=false;playing=autoplay;lastFrameTime=null;ui.name.textContent=c.name;ui.loop.checked=c.loop;
+ pose(sample(clip,0));updatePlayback();
+ setStatus(c.builtIn?'Default dance · 13 virtual joints':'Opened '+c.name+' · '+c.frames.length+' keyframes · '+sumDuration(c).toFixed(2)+' s');
+}
+function tick(t){
+ if(lastFrameTime===null)lastFrameTime=t;
+ const dt=Math.max(0,(t-lastFrameTime)/1000);lastFrameTime=t;
+ if(playing){
+  elapsed+=dt;const end=sumDuration(clip);
+  if(elapsed>=end){if(ui.loop.checked){elapsed%=end;wrapped=true}else{elapsed=end;playing=false}}
+  pose(sample(clip,elapsed,wrapped));updatePlayback();
+ }
+ render();
+}
+async function loadFile(f){
+ if(!ready)return;
+ if(!f || !f.name.toLowerCase().endsWith('.picoanim'))return setStatus('Choose a .picoanim animation file.',true);
+ if(f.size>5000000)return setStatus('Animation file is too large (maximum 5 MB).',true);
+ try{
+  const c=parsePicoAnim(JSON.parse((await f.text()).replace(/^\uFEFF/,'')));
+  chooseClip(c,true);
+ }catch(e){setStatus('Could not open animation: '+e.message,true)}
+}
+ui.choose.onclick=()=>ui.file.click();ui.navOpen.onclick=()=>ui.file.click();
+ui.file.onchange=()=>{const f=ui.file.files?.[0];ui.file.value='';if(f)loadFile(f)};
+ui.play.onclick=()=>{if(!ready)return;if(!playing&&elapsed>=sumDuration(clip)){elapsed=0;wrapped=false;pose(sample(clip,0));}playing=!playing;lastFrameTime=null;updatePlayback();};
+ui.restart.onclick=()=>{elapsed=0;wrapped=false;playing=true;lastFrameTime=null;pose(sample(clip,0));updatePlayback()};
+ui.dance.onclick=()=>chooseClip(defaultAnimation,true);
+ui.timeline.oninput=()=>{elapsed=Number(ui.timeline.value);wrapped=false;lastFrameTime=null;pose(sample(clip,elapsed));updatePlayback()};
+function dragFiles(e){return Array.from(e.dataTransfer?.types||[]).includes('Files')}
+function showDrop(v){ui.drop.classList.toggle('drag-over',v);ui.view.classList.toggle('drag-over',v);ui.overlay.hidden=!v}
+let dragDepth=0;
+window.addEventListener('dragenter',e=>{if(!dragFiles(e))return;e.preventDefault();dragDepth++;showDrop(true)});
+window.addEventListener('dragover',e=>{if(!dragFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';showDrop(true)});
+window.addEventListener('dragleave',e=>{if(!dragFiles(e))return;dragDepth=Math.max(0,dragDepth-1);if(dragDepth===0)showDrop(false)});
+window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;showDrop(false);const f=e.dataTransfer?.files?.[0];if(f)loadFile(f)});
+window.addEventListener('dragend',()=>{dragDepth=0;showDrop(false)});
+document.addEventListener('visibilitychange',()=>{lastFrameTime=null});
+async function start(){
+ try {
+  const [T,{OrbitControls},{GLTFLoader}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js')]);
+  const scene=new T.Scene();scene.background=new T.Color(0xe8e8e8);
+  const camera=new T.PerspectiveCamera(42,1,.01,1000);
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  ui.view.prepend(renderer.domElement);
+  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.enablePan=true;
+  scene.add(new T.HemisphereLight(0xffffff,0x8995a8,1.5));
+  const key=new T.DirectionalLight(0xffffff,2.4);key.position.set(6,7,5);scene.add(key);
+  const fill=new T.DirectionalLight(0xffffff,.8);fill.position.set(-4,4,-6);scene.add(fill);
+  const gltf=await new GLTFLoader().loadAsync('./PicoAmp.glb');
+  const model=gltf.scene;scene.add(model);model.updateMatrixWorld(true);
+  const nodes=joints.map(j=>model.getObjectByName(j.name)||model.getObjectByName(j.name.replace(/ /g,'_')));
+  if(nodes.some(n=>!n))throw new Error('Missing model parts: '+joints.filter((j,i)=>!nodes[i]).map(j=>j.name).join(', '));
+  const bounds=new T.Box3().setFromObject(model),center=bounds.getCenter(new T.Vector3()),dims=bounds.getSize(new T.Vector3()),height=dims.y;
+  if(!Number.isFinite(height)||height<=0)throw new Error('Invalid model bounds');
+  // The GLB has separate root-level objects. Apply the same hierarchy as Studio by preserving world transforms.
+  const done=new Set();function attach(i){if(done.has(i))return;let p=joints[i].parent;if(p>=0){attach(p);nodes[p].attach(nodes[i])}done.add(i)}
+  nodes.forEach((_,i)=>attach(i));model.updateMatrixWorld(true);
+  const rest=nodes.map(n=>n.quaternion.clone());
+  const axes=joints.map(j=>new T.Vector3(j.axis[0],j.axis[2],-j.axis[1]).normalize());
+  const q=new T.Quaternion(),rad=Math.PI/180;
+  pose=angles=>{nodes.forEach((n,i)=>{n.quaternion.copy(rest[i]);if(axes[i].lengthSq()>0)n.quaternion.multiply(q.setFromAxisAngle(axes[i],(angles[i]-90)*rad));});model.updateMatrixWorld(true)};
+  let grid=new T.GridHelper(height*2.7,30,0x9ca9b4,0xc3c8cd);grid.position.set(center.x,bounds.min.y-.005,center.z);scene.add(grid);
+  const directions={Front:[1,0,0],Rear:[-1,0,0],Left:[0,0,1],Right:[0,0,-1],Perspective:[1,.11,.26]};
+  let currentView='Perspective';
+  function fitDistance(){const fov=camera.fov*rad;const half=height*.5;const vertical=half/Math.tan(fov/2);const horizontal=Math.max(dims.x,dims.z)*.65/(Math.tan(fov/2)*Math.max(camera.aspect,.1));return Math.max(vertical,horizontal)*1.30;}
+  setView=name=>{currentView=name;camera.up.set(0,1,0);controls.target.copy(center);camera.position.copy(center).add(new T.Vector3(...directions[name]).normalize().multiplyScalar(fitDistance()));controls.minDistance=height*.35;controls.maxDistance=height*9;camera.near=Math.max(.001,height*.004);camera.far=height*50;camera.updateProjectionMatrix();controls.update();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)))};
+  function resize(){const w=Math.max(1,ui.view.clientWidth),h=Math.max(1,ui.view.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  resize();setView('Perspective');new ResizeObserver(resize).observe(ui.view);
+  document.querySelectorAll('[data-view]').forEach(b=>{b.disabled=false;b.onclick=()=>setView(b.dataset.view)});
+  $('reset-camera').disabled=false;$('reset-camera').onclick=()=>setView('Perspective');
+  controls.addEventListener('start',()=>document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed','false')));
+  render=()=>{controls.update();renderer.render(scene,camera)};
+  ready=true;ui.loading.hidden=true;[ui.play,ui.restart,ui.dance,ui.loop,ui.timeline,ui.choose,ui.navOpen].forEach(e=>e.disabled=false);
+  chooseClip(defaultAnimation,!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  renderer.setAnimationLoop(tick);
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;updatePlayback();setStatus('WebGL context lost. Refresh the page to reload the viewer.',true)});
+ }catch(e){
+  ui.loading.textContent='Unable to load PicoAmp.';
+  setStatus('Viewer error: '+(e.message||e)+'. Check that PicoAmp.glb is next to index.html and that WebGL and the CDN are available.',true);
+ }
+}
+start();
+</script>
+</body>
+</html>
